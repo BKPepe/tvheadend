@@ -2,6 +2,8 @@
 
 Guidance for AI agents contributing to Tvheadend. Follow CONTRIBUTING.md as well; this file adds rules for agents.
 
+For security issues, follow SECURITY.md.
+
 ## Scope and change size
 
 Keep changes focused on the requested task. Large changes have a disproportionately high review and maintenance cost.
