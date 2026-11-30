@@ -636,6 +636,11 @@ dvr_config_class_perm(idnode_t *self, access_t *a, htsmsg_t *msg_to_write)
     return -1;
   if (!access_verify2(a, ACCESS_ADMIN))
     return 0;
+  /* Only an admin may change or delete a DVR profile, it holds the
+   * commands run before and after a recording. Recorders may read the
+   * profiles they are allowed to use. */
+  if (msg_to_write)
+    return -1;
   if (a->aa_dvrcfgs) {
     my_uuid = idnode_uuid_as_str(&cfg->dvr_id, ubuf);
     HTSMSG_FOREACH(f, a->aa_dvrcfgs) {
