@@ -521,33 +521,14 @@ ratinglabel_class_save(idnode_t *self, char *filename, size_t fsize)
         if(de->de_rating_label == rl){
             tvhtrace(LS_RATINGLABELS, "Updating rating label for scheduled recording '%s', from '%s' / '%d' to '%s' / '%d'.", de->de_title->first->str, de->de_rating_label_saved, de->de_age_rating, rl->rl_display_label, rl->rl_display_age);
 
-            //Update the recording's RL details.
-            de->de_rating_label_saved = tvh_strdup(rl->rl_display_label);
+            //Update the recording's RL details.  Each call frees the
+            //string saved before, and a NULL clears the one the RL
+            //does not have.
+            tvh_str_set(&de->de_rating_label_saved, rl->rl_display_label);
             de->de_age_rating = rl->rl_display_age;
-
-            //If this RL has an icon, save that, else, ensure that the recording's RL icon is empty.
-            if(rl->rl_icon){
-                de->de_rating_icon_saved = tvh_strdup(rl->rl_icon);
-            }
-            else {
-                de->de_rating_icon_saved = NULL;
-            }
-
-            //If this RL has a country, save that, else, ensure that the recording's RL country is empty.
-            if(rl->rl_country){
-                de->de_rating_country_saved = tvh_strdup(rl->rl_country);
-            }
-            else {
-                de->de_rating_country_saved = NULL;
-            }
-
-            //If this RL has an authority, save that, else, ensure that the recording's RL authority is empty.
-            if(rl->rl_authority){
-                de->de_rating_authority_saved = tvh_strdup(rl->rl_authority);
-            }
-            else {
-                de->de_rating_authority_saved = NULL;
-            }
+            tvh_str_set(&de->de_rating_icon_saved, rl->rl_icon);
+            tvh_str_set(&de->de_rating_country_saved, rl->rl_country);
+            tvh_str_set(&de->de_rating_authority_saved, rl->rl_authority);
 
             dvr_entry_changed(de);       //Save this recording and push it out to clients.
             foundCount++;
