@@ -6,9 +6,19 @@ on:
       - master
     tags:
       - 'v*'
+    paths:
+      - '**'
+      - '!.github/**'
+      - '.github/workflows/container-build.yaml'
+      - '.github/workflows/webui-vue-build.yml'
   pull_request:
     branches:
       - master
+    paths:
+      - '**'
+      - '!.github/**'
+      - '.github/workflows/container-build.yaml'
+      - '.github/workflows/webui-vue-build.yml'
 
 env:
   REGISTRY: ghcr.io
