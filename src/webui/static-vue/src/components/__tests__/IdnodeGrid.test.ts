@@ -1511,6 +1511,17 @@ describe('IdnodeGrid', () => {
     expect(cardHtml).toContain('Title')
   })
 
+  it('shows the option labels of a multi-select enum column', () => {
+    const options = [{ key: 'htsp', val: 'HTSP' }, { key: 'all_rw', val: 'Manage all' }]
+    idnodeClassStub.meta = {
+      props: [{ id: 'dvr', type: 'int', list: true, enum: options } as unknown as MetaProp],
+    }
+    const entries = [{ uuid: 'a', title: 'Alpha', size: 1, dvr: ['htsp', 'all_rw'] }]
+    mockStore = makeStore({ entries, total: 1, isEmpty: false })
+    const wrapper = mountGrid({}, { columns: [{ field: 'dvr', label: 'Video recorder' }] })
+    expect(wrapper.find('tbody td[data-field="dvr"]').text()).toBe('HTSP, Manage all')
+  })
+
   /*
    * PO_PASSWORD props (e.g. passwd_entry's `password`) arrive in
    * the grid response with the stored value. Two layers keep it

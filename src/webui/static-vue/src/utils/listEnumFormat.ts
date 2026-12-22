@@ -8,9 +8,8 @@
  *
  * The grid endpoint returns the raw option ids (`["mapradio",
  * "encrypted"]`); the labels only come with the class metadata
- * (`prop.enum`, already localised by the server). IdnodeGrid's
- * automatic enum labelling skips list props, so such columns pass
- * this as their `format`.
+ * (`prop.enum`, already localised by the server). IdnodeGrid uses
+ * this for such columns without a `format` of their own.
  *
  * `getMeta` is read on every call, so a cell rendered before the
  * class metadata arrived shows the labels once it does. Until then,

@@ -46,6 +46,7 @@ import { useIdnodeClassStore } from '@/stores/idnodeClass'
 import { createDebounce } from '@/utils/debounce'
 import { fmtDate } from '@/utils/formatTime'
 import { fmtPassword } from '@/utils/formatPassword'
+import { listEnumFormat } from '@/utils/listEnumFormat'
 import { reorderRowsBySlot } from '@/utils/slotReorder'
 import GridSettingsMenu from './GridSettingsMenu.vue'
 import NumericFilterControls, {
@@ -1048,7 +1049,8 @@ async function onEditColumnFilter(field: string): Promise<void> {
  * cached class metadata; only inline-array enums (`{key, val}[]`)
  * are resolved here. Multi-select shapes (`enum + list`) and
  * deferred enums (`{type:'api', uri}`) are skipped — both produce
- * different value shapes that need their own resolution paths.
+ * different value shapes that need their own resolution paths
+ * (`listEnumFormat` in `decoratedColumns` for the former).
  *
  * Drives `decoratedColumns` below so the grid can show the
  * server-localised label (e.g. `Normal`) instead of the raw enum
@@ -1125,7 +1127,8 @@ const passwordFields = computed<Set<string>>(() => {
  * own `format` always wins (e.g. `fmtSize` on filesize,
  * `fmtDuration` on a duration column), and:
  *   1. enum columns get a key→label mapper (server's localised
- *      label rather than the raw int).
+ *      label rather than the raw int). Multi-select ones get
+ *      their labels joined.
  *   2. PT_TIME columns get `fmtDate` (epoch → locale string,
  *      0 → '').
  * When an enum value isn't in the cached map (server added a key
@@ -1152,6 +1155,11 @@ const decoratedColumns = computed<ColumnDef[]>(() =>
           return label ?? String(value)
         },
       }
+    }
+    const meta = idnodeClass.get(entityClass.value)
+    const prop = meta?.props.find((p) => p.id === col.field)
+    if (prop?.list && Array.isArray(prop.enum)) {
+      return { ...col, format: listEnumFormat(() => meta, col.field) }
     }
     if (timeFields.value.has(col.field)) {
       return { ...col, format: fmtDate }
